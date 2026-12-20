@@ -1,0 +1,63 @@
+{
+  "pc": "PC-014876",
+  "id": "PC-014876",
+  "title": "Exponential weak-disorder localization length in the planar Anderson model",
+  "claim_type": "partial_result",
+  "solves_full_problem": false,
+  "prior_issues": [],
+  "summary": "Proves five self-contained quantitative results on the periodic planar Anderson strip and l^2(Z^2): (1) a universal all-lambda Lyapunov-sum upper bound with no non-resonance hypothesis for all centered unit-variance laws; (2) an exact deterministic symplectic hyperbolic-elliptic reduction for bounded disorder with explicit threshold lambda_sep; (3) an explicit O(lambda^4) Lyapunov-sum expansion in the all-elliptic regime (covering both uniform and Gaussian laws); (4) exact rational counterexamples refuting Lemma 1(ii)-(iv) and Lemma 3(ii) of Schulz-Baldes (arXiv:math-ph/0405018, incl. even L=4,6,8), the exact corrected finite-N and asymptotic gamma_L formula including degenerate and Umklapp terms with explicit O(lambda^4) remainder, and a rigorous disproof of Theorem 3 (theo-Lyapasymp) of arXiv:math-ph/0405018 at (L,E)=(3,3/4) (and of Eq. (7) of arXiv:cond-mat/0405125 viewed as its general odd/even restatement, noting cond-mat/0405125 chooses L even 'for simplicity' while specializing Eq. (7) to L=1; exact Haar discrepancy 4/135); and (5) a deterministic 2D Mourre-virial lower bound on sigma_1(u)+sigma_2(u) for bounded potentials on Z^2.",
+  "key_certified_results": {
+    "lemma1_iv_counterexamples": {
+      "L3_l1_k1_cos_cos": "3/2",
+      "L3_l1_k1_cos_sin": "1/2",
+      "L4_l1_k1_cos_cos": "2",
+      "L4_l1_k1_cos_sin": "0",
+      "L6_l1_k2_cos_cos": "3/2",
+      "L6_l1_k2_sin_cos": "1/2",
+      "L8_l1_k3_cos_cos": "3/2",
+      "L8_l1_k3_sin_cos": "1/2"
+    },
+    "L3_E3_4_refutation": {
+      "extra_coeff_exact": "16/45",
+      "haar_discrepancy_exact": "4/135",
+      "haar_corr_interval": ["0.2034165948", "0.2034165949"],
+      "haar_sb_interval": ["0.1737869652", "0.1737869653"],
+      "haar_rel_err_interval": ["0.1456598447", "0.1456598448"],
+      "c2_ell_interval": ["1.2204995691", "1.2204995692"],
+      "C_E_unif_ub": "6059.557138",
+      "lam_unif_E_lb": "0.0559016994",
+      "C_E_gauss_all_lam_ub": "149990.050482",
+      "C_L_unif_ub": "222504.209330",
+      "C_L_gauss_all_lam_ub": "309994.975918",
+      "lam_pos_unif_lb": "0.0005543485",
+      "lam_pos_gauss_lb": "0.0004696504"
+    },
+    "mixed_strip_lam_sep_unif_lb": {
+      "L5_E3_4": "0.0231812998",
+      "L8_E3_4": "0.0121831497",
+      "L12_E3_4": "0.0230091175",
+      "L16_E3_4": "0.0121831497"
+    },
+    "theorem5_virial": {
+      "E_3_4_lamM_1_10_exact": "871/160",
+      "E_3_4_lam_1_10_unif_lb": "2.8499269326"
+    }
+  },
+  "files": [
+    "proof.md",
+    "verify.py",
+    "check_output.txt",
+    "log.md",
+    "README.md",
+    "candidate.json"
+  ],
+  "verify_cmd": "python3 -B verify.py",
+  "checked_sources": [
+    "https://arxiv.org/abs/math-ph/0405018",
+    "https://arxiv.org/abs/cond-mat/0405125",
+    "https://arxiv.org/abs/0910.5808",
+    "https://arxiv.org/abs/1807.03031",
+    "https://arxiv.org/abs/2506.06468",
+    "https://arxiv.org/abs/2609.24426"
+  ]
+}
