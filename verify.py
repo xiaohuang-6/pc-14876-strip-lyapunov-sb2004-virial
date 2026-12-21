@@ -6,19 +6,25 @@ Certifies:
    quarter-width Umklapp j = L/4, and half-width Umklapp j + k = L/2).
 2. Certified outward-rounded flint.arb evaluations of Theorem 1 (universal all-lambda
    Lyapunov-sum upper bound), Theorem 2 (explicit deterministic symplectic hyperbolic-
-   elliptic reduction for bounded disorder |V| <= M), and the second-order elliptic
-   and hyperbolic Lyapunov-sum coefficients S_E^2 / (8L) and -S_H^2 / (8L) at E = 3/4
-   for L = 3, 5, 8, 12, 16 (and all-elliptic L = 5, E = 1/20).
+   elliptic reduction with finite-time singular-value comparison for bounded potentials
+   |V| <= M, plus the L = 5, E = (sqrt(5)-1)/2 non-existence example for individual
+   deterministic sequences), and the second-order elliptic and hyperbolic Lyapunov-sum
+   coefficients S_E^2 / (8L) and -S_H^2 / (8L) at E = 3/4 for L = 3, 5, 8, 12, 16
+   (and all-elliptic L = 5, E = 1/20).
 3. Explicit certified O(lambda^4) remainder constants C_E and C_L for Theorems 3
    and 4B at the all-elliptic benchmarks (L, E) = (3, 3/4) and (5, 1/20) for both
-   Uniform[-sqrt(3), sqrt(3)] and standard Gaussian N(0, 1) laws, plus the exact
-   3-step non-vanishing certificates refuting Theorem 3 (theo-Lyapasymp) of
+   Uniform[-sqrt(3), sqrt(3)] and standard Gaussian N(0, 1) laws; Eq. (3) index-range
+   check (literal 1..[(L+1)/2] with eta_1 = eta_2 vs. distinct channels 0..floor(L/2))
+   and exact 3-step non-vanishing certificates refuting Theorem 3 (theo-Lyapasymp) of
    Schulz-Baldes (arXiv:math-ph/0405018; GAFA 2004) and Eq. (7) of
    Romer-Schulz-Baldes (arXiv:cond-mat/0405125; EPL 2004) at (L, E) = (3, 3/4),
    including the exact Haar discrepancy 4/135.
 4. Exact closed-form and flint.arb-certified bounds for Theorem 5 (deterministic 2D
    Mourre-virial lower bound on spatial spread sigma_1(u) + sigma_2(u) on l^2(Z^2)
    for bounded potentials |V_x| <= M) and the exact finite-grid commutator check.
+5. Frame-conjugated algebraic identity checks (U^* A_n U, U^* B_n U, U^* Delta_n U,
+   inverse Gram identity v_{n-1}^* (I + Delta_n)^{-1} v_{n-1} = e_L^t (I + Deltat_n)^{-1} e_L,
+   DFT conjugation, Step 2 expectations, one-step phase rotation, and Q_L identity).
 """
 
 from __future__ import annotations
@@ -503,6 +509,60 @@ def strip_data(L: int, E_frac: Fraction) -> dict:
             e2 = arb_exp_i_norm(2 * etas[1])
             e4 = arb_exp_i_norm(4 * etas[1])
             assert e2.lower() > 0 and e4.lower() > 0
+            # Verify Schulz-Baldes (2004) Eq. (3) literal printed index range 1..[(L+1)/2] = {1, 2}
+            # vs. intended distinct-channel index set {0, ..., floor(L/2)} = {0, 1}
+            lit_hi = (L + 1) // 2
+            assert lit_hi == 2
+            lit_idx = list(range(1, lit_hi + 1))
+            lit_failures = 0
+            for k in lit_idx:
+                for j in lit_idx:
+                    for sig in (1, -1):
+                        if sig == -1 and j == k:
+                            continue
+                        if (etas[k] + sig * etas[j]).contains(0):
+                            lit_failures += 1
+            for k in lit_idx:
+                for l_i in lit_idx:
+                    for m_i in lit_idx:
+                        for j in lit_idx:
+                            for sig in (1, -1):
+                                if sig == -1 and sorted((k, l_i)) == sorted((m_i, j)):
+                                    continue
+                                if (etas[k] + etas[l_i] + sig * etas[m_i] + sig * etas[j]).contains(0):
+                                    lit_failures += 1
+            assert lit_failures == 12
+            # Verify eta_1 == eta_2 identically (cos(2pi/3) == cos(4pi/3))
+            assert (mus[1] - mus[2]).contains(0) and (etas[1] - etas[2]).contains(0)
+            # Distinct-channel Main hypothesis on {0, 1} with sigma = +-1:
+            ch_idx = [0, 1]
+            ch_min2 = min(
+                (arb_exp_i_norm(etas[k] + sig * etas[j])
+                 for k in ch_idx for j in ch_idx for sig in (1, -1)
+                 if not (sig == -1 and j == k)),
+                key=lambda v: v.lower(),
+            )
+            ch_min4 = min(
+                (arb_exp_i_norm(etas[k] + etas[l_i] + sig * etas[m_i] + sig * etas[j])
+                 for k in ch_idx for l_i in ch_idx for m_i in ch_idx for j in ch_idx
+                 for sig in (1, -1)
+                 if not (sig == -1 and sorted((k, l_i)) == sorted((m_i, j)))),
+                key=lambda v: v.lower(),
+            )
+            # Also check ALL integer combinations (c0, c1) with |c0| + |c1| in {2, 4}:
+            all_sign_2_4 = min(
+                (arb_exp_i_norm(c0 * etas[0] + c1 * etas[1])
+                 for c0 in range(-4, 5) for c1 in range(-4, 5)
+                 if abs(c0) + abs(c1) in (2, 4)),
+                key=lambda v: v.lower(),
+            )
+            assert ch_min2.lower() > 0 and ch_min4.lower() > 0 and all_sign_2_4.lower() > 0
+            out["L3_eq3_literal_range"] = [1, lit_hi]
+            out["L3_eq3_literal_failures"] = lit_failures
+            out["L3_eq3_distinct_channels"] = ch_idx
+            out["L3_eq3_distinct_min2_lb"] = arb_lb(ch_min2, 10)
+            out["L3_eq3_distinct_min4_lb"] = arb_lb(ch_min4, 10)
+            out["L3_all_sign_2_4_gap_lb"] = arb_lb(all_sign_2_4, 10)
             out["L3_exact_h0_sq"] = "8/sqrt(39)"
             out["L3_exact_h1_sq"] = "8/sqrt(15)"
             out["L3_haar_corr_lb"] = arb_lb(haar_corr, 10)
@@ -594,8 +654,60 @@ def check_theorem5_virial() -> dict:
     }
 
 
+def check_theorem2_nonexistence_example() -> dict:
+    """Certify Theorem 2(3) deterministic non-existence example at L=5, E=(sqrt(5)-1)/2, M=1, lam=0.01."""
+    L = 5
+    sqrt5 = flint.arb(5).sqrt()
+    E = (sqrt5 - 1) / 2
+    lam = flint.arb(1) / 100
+    M = flint.arb(1)
+    mus = [E - 2 * arb_cos_2pi_frac(l, L) for l in range(L)]
+    # Exact algebraic values: mu_0 = (sqrt(5)-5)/2 (ell), mu_1 = mu_4 = 0 (ell), mu_2 = mu_3 = sqrt(5) (hyp)
+    assert abs(mus[0] - (sqrt5 - 5) / 2) < flint.arb("1e-70")
+    assert abs(mus[1]) < flint.arb("1e-70") and abs(mus[4]) < flint.arb("1e-70")
+    assert abs(mus[2] - sqrt5) < flint.arb("1e-70") and abs(mus[3] - sqrt5) < flint.arb("1e-70")
+    # Hyperbolic parameters: cosh(eta_2) = sqrt(5)/2, sinh(eta_2) = 1/2, alpha = (sqrt(5)-1)/2, kappa = sqrt(5)
+    alpha = (sqrt5 - 1) / 2
+    kappa = sqrt5
+    eta_0 = (mus[0] / 2).acos()
+    b_0 = 1 / eta_0.sin()
+    assert (kappa - b_0).lower() > 0 and (kappa - flint.arb(1)).lower() > 0
+    lam_sep = (1 - alpha) / (6 * kappa * M)
+    assert (lam_sep - lam).lower() > 0
+    # Transversely constant V = +1: mode 0 has |mu_0 - lam| < 2, mode 1 has |lam| < 2 => reduced growth rate 0
+    assert (2 - abs(mus[0] - lam)).lower() > 0
+    assert (2 - lam).lower() > 0
+    # Transversely constant V = +1, -1 (period 2):
+    # mode 0: tr(T_0(-1) T_0(+1)) = mu_0^2 - lam^2 - 2 in (-2, 2) => growth rate 0
+    tr0 = mus[0] ** 2 - lam ** 2 - 2
+    assert (2 - abs(tr0)).lower() > 0
+    # modes 1, 4: T_1(-1) T_1(+1) = [[-1-lam^2, -lam],[-lam, -1]], tr = -2-lam^2, det = 1
+    # => (1/2) log |zeta_+| = arcsinh(lam / 2) > 0
+    gamma_p2 = (lam / 2).asinh()
+    zeta_p = (2 + lam ** 2 + lam * (4 + lam ** 2).sqrt()) / 2
+    assert abs(gamma_p2 - zeta_p.log() / 2) < flint.arb("1e-70")
+    assert gamma_p2.lower() > 0
+    # Modes 2, 3 remain strictly hyperbolic under both +1 and (+1, -1)
+    assert (abs(mus[2] - lam) - 2).lower() > 0 and (abs(mus[2] + lam) - 2).lower() > 0
+    return {
+        "L": L,
+        "E_exact": "(sqrt(5)-1)/2",
+        "M": "1",
+        "lambda": "1/100",
+        "L_h": 2,
+        "L_e": 3,
+        "alpha_ub": arb_ub(alpha, 10),
+        "kappa_ub": arb_ub(kappa, 10),
+        "lam_sep_lb": arb_lb(lam_sep, 10),
+        "const_plus1_reduced_growth": "0",
+        "period2_reduced_growth_exact": "arcsinh(1/200)",
+        "period2_reduced_growth_lb": arb_lb(gamma_p2, 10),
+        "period2_reduced_growth_ub": arb_ub(gamma_p2, 10),
+    }
+
+
 def check_exact_algebraic_identities() -> dict:
-    """Verify exact symplectic normal form, E[P^* P], B_LL-(A^2)_LL, E[A_LL^2], and vtilde."""
+    """Verify symplectic normal form, E[P^* P], frame-conjugated A_n/B_n/Delta_n, inverse Gram, and Q_L."""
     import numpy as np
     import scipy.linalg as la
 
@@ -657,44 +769,121 @@ def check_exact_algebraic_identities() -> dict:
         b_bar = float(np.mean(b_diag))
         max_err = max(max_err, float(np.max(np.abs(EPtP - b_bar * (A.T @ A)))))
 
-    # Exact verification of B_LL - (A^2)_LL, E[A_LL^2], and vtilde on L = 3, E = 0.75
-    L, E = 3, 0.75
-    O, mus_o, Lh, Le = real_fourier(L, E)
-    assert Lh == 0
-    etas = np.arccos(np.array(mus_o) / 2.0)
-    h = 1.0 / np.sqrt(np.sin(etas))
-    OH = O * h[None, :]
+    # Exact verification of frame-conjugated At_n, Bt_n, Deltat_n, inverse Gram identity,
+    # Taylor expansion x_1..x_3, Step 2 DFT expectations, phase rotation, alpha_n, and vtilde
+    # on L = 3, E = 0.75 (and inverse Gram / conjugation also on L = 5, E = 0.05).
     rng = np.random.default_rng(14876)
-    U, _ = la.qr(rng.normal(size=(L, L)) + 1j * rng.normal(size=(L, L)))
-    X, Y = U.real, U.imag
-    vL = U[:, -1]
-    S = U.conj() @ U.conj().T
-    lhs_ba = 0.0; rhs_ba = 0.0j; lhs_a2 = 0.0
-    for m in range(L):
-        Wm = np.outer(OH[m], OH[m])
-        Am = -(X.T @ Wm @ Y + Y.T @ Wm @ X)
-        Bm = X.T @ Wm @ Wm @ X
-        lhs_ba += Bm[-1, -1] - (Am @ Am)[-1, -1]
-        rhs_ba += 0.5 * (vL @ (Wm @ Wm) @ vL + vL @ (Wm @ S.conj().T @ Wm) @ vL)
-        lhs_a2 += Am[-1, -1] ** 2
-    wvec = OH @ vL
-    rhs_a2 = 0.5 * np.sum(np.abs(wvec) ** 4) - 0.5 * np.real(np.sum(wvec ** 4))
-    max_err = max(max_err, abs(lhs_ba - rhs_ba.real), abs(lhs_a2 - rhs_a2))
+    min_wrong_inv_gram_diff = float("inf")
+    for L_e_t, E_e_t in [(3, 0.75), (5, 0.05)]:
+        O, mus_o, Lh, Le = real_fourier(L_e_t, E_e_t)
+        assert Lh == 0
+        etas = np.arccos(np.array(mus_o) / 2.0)
+        h = 1.0 / np.sqrt(np.sin(etas))
+        OH = O * h[None, :]
+        D = np.diag(np.exp(1j * etas))
+        U, _ = la.qr(rng.normal(size=(L_e_t, L_e_t)) + 1j * rng.normal(size=(L_e_t, L_e_t)))
+        X, Y = U.real, U.imag
+        vL = U[:, -1]
+        S = U.conj() @ U.conj().T
+        eL = np.zeros(L_e_t); eL[-1] = 1.0
 
-    # Exact verification of vtilde and R_LL identities
-    lam = 0.07
-    V = rng.uniform(-math.sqrt(3.0), math.sqrt(3.0), L)
-    W = (OH.T * V[None, :]) @ OH
-    Z = 0.5j * lam * W @ (np.eye(L) + S)
-    vtilde = la.solve(np.eye(L) - Z.conj().T, vL)
-    R0 = np.block([[np.diag(np.cos(etas)), -np.diag(np.sin(etas))], [np.diag(np.sin(etas)), np.diag(np.cos(etas))]])
-    P = np.block([[np.zeros((L, L)), np.zeros((L, L))], [-W, np.zeros((L, L))]])
-    # Here P = [[0,0],[-W,0]] corresponds to R(I + lam P) (equivalent in law to E - lam V under V -> -V)
-    un, Rm = la.qr(R0 @ (np.eye(2 * L) + lam * P) @ np.r_[X, Y], mode="economic")
-    sgn = np.sign(np.diag(Rm)); un = un * sgn[None, :]
-    vL_new = (R0.T @ un[:, -1])[:L] + 1j * (R0.T @ un[:, -1])[L:]
-    max_err = max(max_err, float(np.max(np.abs(vL_new - vtilde / np.linalg.norm(vtilde)))))
-    max_err = max(max_err, abs(abs(Rm[-1, -1]) - 1.0 / np.linalg.norm(vtilde)))
+        lhs_ba = 0.0; rhs_ba = 0.0j; lhs_a2 = 0.0
+        for m in range(L_e_t):
+            Wm = np.outer(OH[m], OH[m])
+            Am = 0.5j * (S.conj().T @ Wm - Wm @ S)
+            Bm = 0.25 * (np.eye(L_e_t) + S.conj().T) @ (Wm @ Wm) @ (np.eye(L_e_t) + S)
+            Atm = U.conj().T @ Am @ U
+            Btm = U.conj().T @ Bm @ U
+            Atm_real = -(X.T @ Wm @ Y + Y.T @ Wm @ X)
+            Btm_real = X.T @ (Wm @ Wm) @ X
+            max_err = max(
+                max_err,
+                float(np.max(np.abs(Atm - Atm_real))),
+                float(np.max(np.abs(Btm - Btm_real))),
+            )
+            lhs_ba += (Btm[-1, -1] - (Atm @ Atm)[-1, -1]).real
+            rhs_ba += 0.5 * (vL @ (Wm @ Wm) @ vL + vL @ (Wm @ S.conj().T @ Wm) @ vL)
+            lhs_a2 += Atm[-1, -1].real ** 2
+        wvec = OH @ vL
+        rhs_a2 = 0.5 * np.sum(np.abs(wvec) ** 4) - 0.5 * np.real(np.sum(wvec ** 4))
+        max_err = max(max_err, abs(lhs_ba - rhs_ba.real), abs(lhs_a2 - rhs_a2))
+
+        # Exact verification of inverse Gram identity, frame-conjugated Delta, DFT A_c, vtilde, R_LL, alpha_n
+        lam = 0.07
+        V = rng.uniform(-math.sqrt(3.0), math.sqrt(3.0), L_e_t)
+        W = (OH.T * V[None, :]) @ OH
+        Z = 0.5j * lam * W @ (np.eye(L_e_t) + S)
+        M = D @ (np.eye(L_e_t) - Z)
+        A_n = 0.5j * (S.conj().T @ W - W @ S)
+        B_n = 0.25 * (np.eye(L_e_t) + S.conj().T) @ (W @ W) @ (np.eye(L_e_t) + S)
+        Delta_n = lam * A_n + lam ** 2 * B_n
+        At_n = U.conj().T @ A_n @ U
+        Bt_n = U.conj().T @ B_n @ U
+        Deltat_n = U.conj().T @ Delta_n @ U
+        vtilde = la.solve(np.eye(L_e_t) - Z.conj().T, vL)
+        R0 = np.block([[np.diag(np.cos(etas)), -np.diag(np.sin(etas))], [np.diag(np.sin(etas)), np.diag(np.cos(etas))]])
+        P = np.block([[np.zeros((L_e_t, L_e_t)), np.zeros((L_e_t, L_e_t))], [-W, np.zeros((L_e_t, L_e_t))]])
+        # Here P = [[0,0],[-W,0]] corresponds to R(I + lam P) (equivalent in law to E - lam V under V -> -V)
+        un, Rm = la.qr(R0 @ (np.eye(2 * L_e_t) + lam * P) @ np.r_[X, Y], mode="economic")
+        sgn = np.sign(np.diag(Rm)); un = un * sgn[None, :]; Rm = Rm * sgn[:, None]
+        inv_gram_v = float(np.vdot(vL, la.solve(np.eye(L_e_t) + Delta_n, vL)).real)
+        inv_gram_conj = float(np.vdot(eL, la.solve(np.eye(L_e_t) + Deltat_n, eL)).real)
+        inv_gram_R = float(np.vdot(eL, la.solve(Rm.T @ Rm, eL)).real)
+        inv_gram_vt = float(np.linalg.norm(vtilde) ** 2)
+        inv_gram_unconj = float(np.vdot(eL, la.solve(np.eye(L_e_t) + Delta_n, eL)).real)
+        min_wrong_inv_gram_diff = min(min_wrong_inv_gram_diff, abs(inv_gram_unconj - inv_gram_vt))
+        vL_new = (R0.T @ un[:, -1])[:L_e_t] + 1j * (R0.T @ un[:, -1])[L_e_t:]
+        u1 = Z.conj().T @ vL
+        alpha_n = float(np.vdot(vL, u1).real)
+        # Check complex DFT conjugation: O = F U_FO, A_c = U_FO A_n U_FO^*
+        F = np.array([[np.exp(2j * np.pi * m * r / L_e_t) / math.sqrt(L_e_t) for r in range(L_e_t)] for m in range(L_e_t)])
+        UFO = F.conj().T @ O
+        vc = UFO @ vL
+        Sc = UFO @ S @ UFO.conj().T
+        hc = np.array([1.0 / math.sqrt(math.sin(math.acos((E_e_t - 2 * math.cos(2 * math.pi * r / L_e_t)) / 2))) for r in range(L_e_t)])
+        etac = np.array([math.acos((E_e_t - 2 * math.cos(2 * math.pi * r / L_e_t)) / 2) for r in range(L_e_t)])
+        Wc = UFO @ W @ UFO.conj().T
+        Ac = 0.5j * (Sc.conj().T @ Wc - Wc @ Sc)
+        # Check Step 2 DFT expansions and one-step phase rotation
+        ev_w2 = 0.0j; ev_wsw = 0.0j
+        for m in range(L_e_t):
+            Wm = np.outer(OH[m], OH[m])
+            ev_w2 += vL @ (Wm @ Wm) @ vL
+            ev_wsw += vL @ (Wm @ S.conj().T @ Wm) @ vL
+        hav2 = float(np.mean(hc ** 2))
+        rhs_w2 = hav2 * sum((hc[r] ** 2) * vc[r] * vc[(-r) % L_e_t] for r in range(L_e_t))
+        rhs_wsw = 0.0j; rhs_wsw_rot = 0.0j; phase_check = 0.0j
+        Sc_rot = np.diag(np.exp(-1j * etac)) @ Sc @ np.diag(np.exp(-1j * etac))
+        vc_rot = np.diag(np.exp(1j * etac)) @ vc
+        for s1 in range(L_e_t):
+            for s2 in range(L_e_t):
+                for s3 in range(L_e_t):
+                    s4 = (-s1 - s2 - s3) % L_e_t
+                    term = (hc[s1] * hc[s2] * hc[s3] * hc[s4] / L_e_t) * vc[s1] * vc[s4] * Sc.conj().T[s2, (-s3) % L_e_t]
+                    rhs_wsw += term
+                    rhs_wsw_rot += (hc[s1] * hc[s2] * hc[s3] * hc[s4] / L_e_t) * vc_rot[s1] * vc_rot[s4] * Sc_rot.conj().T[s2, (-s3) % L_e_t]
+                    phase_check += term * np.exp(1j * (etac[s1] + etac[s2] + etac[s3] + etac[s4]))
+        # Check degree 1..3 terms x_1, x_2, x_3 in frame-conjugated vs vL-evaluated form
+        x1_c = -lam * At_n[-1, -1]; x1_v = -lam * np.vdot(vL, A_n @ vL)
+        x2_c = lam ** 2 * ((At_n @ At_n)[-1, -1] - Bt_n[-1, -1]); x2_v = lam ** 2 * np.vdot(vL, (A_n @ A_n - B_n) @ vL)
+        x3_c = lam ** 3 * (-(At_n @ At_n @ At_n)[-1, -1] + (At_n @ Bt_n + Bt_n @ At_n)[-1, -1])
+        x3_v = lam ** 3 * np.vdot(vL, (-A_n @ A_n @ A_n + A_n @ B_n + B_n @ A_n) @ vL)
+        max_err = max(
+            max_err,
+            float(np.max(np.abs(M.conj().T @ M - (np.eye(L_e_t) + Delta_n)))),
+            float(np.max(np.abs(Rm.T @ Rm - (np.eye(L_e_t) + Deltat_n)))),
+            abs(inv_gram_v - inv_gram_conj),
+            abs(inv_gram_conj - inv_gram_R),
+            abs(inv_gram_R - inv_gram_vt),
+            abs(alpha_n - (-0.5 * lam * At_n[-1, -1].real)),
+            float(np.max(np.abs(UFO @ A_n @ UFO.conj().T - Ac))),
+            abs(np.vdot(vc, Ac @ vc) - At_n[-1, -1]),
+            abs(x1_c - x1_v), abs(x2_c - x2_v), abs(x3_c - x3_v),
+            abs(ev_w2 - rhs_w2), abs(ev_wsw - rhs_wsw), abs(rhs_wsw_rot - phase_check),
+            float(np.max(np.abs(vL_new - vtilde / np.linalg.norm(vtilde)))),
+            abs(abs(Rm[-1, -1]) - 1.0 / np.linalg.norm(vtilde)),
+        )
+    assert min_wrong_inv_gram_diff > 1e-3, f"expected unconjugated e_L^t(I+Delta)^-1 e_L mismatch, got {min_wrong_inv_gram_diff}"
 
     # Verify exact symplectic block-triangularization K_n on L = 5, E = 0.75
     L, E = 5, 0.75
@@ -793,8 +982,10 @@ def check_exact_algebraic_identities() -> dict:
     assert max_err < 1e-13, f"algebraic err {max_err}"
     assert max_q_err < 1e-13, f"Q_L err {max_q_err}"
     return {
+        "frame_conjugated_inverse_gram_checked": True,
         "max_algebraic_identity_err_lt": "1e-13",
         "max_QL_identity_err_lt": "1e-13",
+        "unconjugated_inv_gram_mismatch_gt": "1e-3",
     }
 
 
@@ -808,6 +999,7 @@ def main() -> int:
         strip_data(12, Fraction(3, 4)),
         strip_data(16, Fraction(3, 4)),
     ]
+    t2_ex = check_theorem2_nonexistence_example()
     vir = check_theorem5_virial()
     alg = check_exact_algebraic_identities()
 
@@ -816,6 +1008,7 @@ def main() -> int:
         "status": "verified",
         "counterexamples_lemma1_iv": cx,
         "strips": strips,
+        "theorem2_nonexistence_example": t2_ex,
         "theorem5_virial": vir,
         "algebraic_checks": alg,
     }

@@ -1,7 +1,9 @@
 {
   "algebraic_checks": {
+    "frame_conjugated_inverse_gram_checked": true,
     "max_QL_identity_err_lt": "1e-13",
-    "max_algebraic_identity_err_lt": "1e-13"
+    "max_algebraic_identity_err_lt": "1e-13",
+    "unconjugated_inv_gram_mismatch_gt": "1e-3"
   },
   "counterexamples_lemma1_iv": {
     "L3_l1_k1_cos_cos": "3/2",
@@ -29,8 +31,20 @@
       "C_tay_out_exact": "2515/12",
       "E": "3/4",
       "L": 3,
+      "L3_all_sign_2_4_gap_lb": "0.0507567882",
       "L3_e2eta1_gap_lb": "0.9682458365",
       "L3_e4eta1_gap_lb": "1.6944302139",
+      "L3_eq3_distinct_channels": [
+        0,
+        1
+      ],
+      "L3_eq3_distinct_min2_lb": "0.9682458365",
+      "L3_eq3_distinct_min4_lb": "0.7609396643",
+      "L3_eq3_literal_failures": 12,
+      "L3_eq3_literal_range": [
+        1,
+        2
+      ],
       "L3_exact_h0_sq": "8/sqrt(39)",
       "L3_exact_h1_sq": "8/sqrt(15)",
       "L3_extra_coeff_exact": "16/45",
@@ -209,6 +223,21 @@
       "sum_eta_H_ub": "3.1562045925"
     }
   ],
+  "theorem2_nonexistence_example": {
+    "E_exact": "(sqrt(5)-1)/2",
+    "L": 5,
+    "L_e": 3,
+    "L_h": 2,
+    "M": "1",
+    "alpha_ub": "0.6180339888",
+    "const_plus1_reduced_growth": "0",
+    "kappa_ub": "2.2360679775",
+    "lam_sep_lb": "0.0284700655",
+    "lambda": "1/100",
+    "period2_reduced_growth_exact": "arcsinh(1/200)",
+    "period2_reduced_growth_lb": "0.0049999791",
+    "period2_reduced_growth_ub": "0.0049999792"
+  },
   "theorem5_virial": {
     "E_3_4_lamM_1_10_exact": "871/160",
     "E_3_4_lam_1_10_unif_lb": "2.8499269326",

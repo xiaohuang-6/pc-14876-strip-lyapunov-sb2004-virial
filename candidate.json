@@ -5,7 +5,7 @@
   "claim_type": "partial_result",
   "solves_full_problem": false,
   "prior_issues": [],
-  "summary": "Proves five self-contained quantitative results on the periodic planar Anderson strip and l^2(Z^2): (1) a universal all-lambda Lyapunov-sum upper bound with no non-resonance hypothesis for all centered unit-variance laws; (2) an exact deterministic symplectic hyperbolic-elliptic reduction for bounded disorder with explicit threshold lambda_sep; (3) an explicit O(lambda^4) Lyapunov-sum expansion in the all-elliptic regime (covering both uniform and Gaussian laws); (4) exact rational counterexamples refuting Lemma 1(ii)-(iv) and Lemma 3(ii) of Schulz-Baldes (arXiv:math-ph/0405018, incl. even L=4,6,8), the exact corrected finite-N and asymptotic gamma_L formula including degenerate and Umklapp terms with explicit O(lambda^4) remainder, and a rigorous disproof of Theorem 3 (theo-Lyapasymp) of arXiv:math-ph/0405018 at (L,E)=(3,3/4) (and of Eq. (7) of arXiv:cond-mat/0405125 viewed as its general odd/even restatement, noting cond-mat/0405125 chooses L even 'for simplicity' while specializing Eq. (7) to L=1; exact Haar discrepancy 4/135); and (5) a deterministic 2D Mourre-virial lower bound on sigma_1(u)+sigma_2(u) for bounded potentials on Z^2.",
+  "summary": "Proves five self-contained quantitative results on the periodic planar Anderson strip and l^2(Z^2): (1) a universal all-lambda Lyapunov-sum upper bound with no non-resonance hypothesis for all centered unit-variance laws; (2) an exact deterministic symplectic hyperbolic-elliptic reduction for bounded disorder with explicit threshold lambda_sep, uniform finite-time singular-value comparison, and equality of Lyapunov limits wherever they exist (including a.s. for i.i.d. bounded disorder; with certified deterministic non-existence example at L=5, E=(sqrt(5)-1)/2, M=1, lambda=1/100); (3) an explicit O(lambda^4) Lyapunov-sum expansion in the all-elliptic regime (covering both uniform and Gaussian laws); (4) exact rational counterexamples refuting Lemma 1(ii)-(iv) and Lemma 3(ii) of Schulz-Baldes (arXiv:math-ph/0405018, incl. even L=4,6,8), the exact corrected finite-N and asymptotic gamma_L formula including degenerate and Umklapp terms with explicit O(lambda^4) remainder (using frame-conjugated Delta_tilde, A_tilde, B_tilde), and a rigorous disproof of Theorem 3 (theo-Lyapasymp) of arXiv:math-ph/0405018 at (L,E)=(3,3/4) under the distinct-channel form of Eq. (3) over {0,1} (addressing the printed range 1..[(L+1)/2]={1,2} where eta_1=eta_2; also refuting Eq. (7) of arXiv:cond-mat/0405125 viewed as its general odd/even restatement, noting cond-mat/0405125 chooses L even 'for simplicity' while specializing Eq. (7) to L=1; exact Haar discrepancy 4/135); and (5) a deterministic 2D Mourre-virial lower bound on sigma_1(u)+sigma_2(u) for bounded potentials on Z^2.",
   "key_certified_results": {
     "lemma1_iv_counterexamples": {
       "L3_l1_k1_cos_cos": "3/2",
@@ -18,6 +18,12 @@
       "L8_l1_k3_sin_cos": "1/2"
     },
     "L3_E3_4_refutation": {
+      "eq3_literal_range": [1, 2],
+      "eq3_literal_failures": 12,
+      "eq3_distinct_channels": [0, 1],
+      "eq3_distinct_min2_lb": "0.9682458365",
+      "eq3_distinct_min4_lb": "0.7609396643",
+      "all_sign_2_4_gap_lb": "0.0507567882",
       "extra_coeff_exact": "16/45",
       "haar_discrepancy_exact": "4/135",
       "haar_corr_interval": ["0.2034165948", "0.2034165949"],
@@ -37,6 +43,16 @@
       "L8_E3_4": "0.0121831497",
       "L12_E3_4": "0.0230091175",
       "L16_E3_4": "0.0121831497"
+    },
+    "theorem2_nonexistence_example": {
+      "L": 5,
+      "E_exact": "(sqrt(5)-1)/2",
+      "M": "1",
+      "lambda": "1/100",
+      "lam_sep_lb": "0.0284700655",
+      "const_plus1_reduced_growth": "0",
+      "period2_reduced_growth_exact": "arcsinh(1/200)",
+      "period2_reduced_growth_interval": ["0.0049999791", "0.0049999792"]
     },
     "theorem5_virial": {
       "E_3_4_lamM_1_10_exact": "871/160",
